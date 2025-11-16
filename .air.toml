@@ -6,7 +6,7 @@ tmp_dir = "tmp" # Folder untuk menyimpan binary sementara
 
 [build]
 # Perintah untuk build, sesuai dengan entry point Anda
-cmd = "go build -o ./tmp/main ./cmd/server"
+cmd = "go mod tidy && go build -o ./tmp/main ./cmd/server"
 # Binary yang akan dieksekusi
 bin = "./tmp/main"
 # Ekstensi file yang dipantau
