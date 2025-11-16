@@ -1,0 +1,24 @@
+# .air.toml
+# Konfigurasi untuk 'air' (live-reloader)
+
+root = "."
+tmp_dir = "tmp" # Folder untuk menyimpan binary sementara
+
+[build]
+# Perintah untuk build, sesuai dengan entry point Anda
+cmd = "go build -o ./tmp/main ./cmd/server"
+# Binary yang akan dieksekusi
+bin = "./tmp/main"
+# Ekstensi file yang dipantau
+include_ext = ["go", "tpl", "tmpl", "html", "env"]
+# Folder yang diabaikan (termasuk folder tmp)
+exclude_dir = ["assets", "tmp", "vendor"]
+# Beri sedikit waktu agar build selesai
+delay = 1000 # ms
+
+[log]
+time = true
+
+[misc]
+# Hapus binary sementara saat keluar
+clean_on_exit = true

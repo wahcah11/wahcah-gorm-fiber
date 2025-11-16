@@ -1,0 +1,67 @@
+
+services:
+  # 1. Layanan Go (Fiber + GORM)
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile.dev
+    container_name: myapp_go
+    ports:
+      - "8080:8080" # Map port aplikasi Go
+    volumes:
+      # Bind mount untuk live-reloading
+      # Map seluruh folder proyek ke /app di dalam container
+      - .:/app
+    environment:
+      # Variabel ini akan dibaca oleh /config/config.go
+      - DB_HOST=db
+      - DB_PORT=3306
+      - DB_USER=myuser
+      - DB_PASS=mypassword
+      - DB_NAME=myapp_db
+      - APP_PORT=8080
+    depends_on:
+      - db # Pastikan 'db' berjalan sebelum 'app' dimulai
+    networks:
+      - app-network
+
+  # 2. Layanan MySQL
+  db:
+    image: mysql:8.0
+    container_name: myapp_db
+    ports:
+      - "3306:3306" # Map port MySQL ke host (opsional, untuk debug)
+    environment:
+      MYSQL_DATABASE: myapp_db
+      MYSQL_USER: myuser
+      MYSQL_PASSWORD: mypassword
+      MYSQL_ROOT_PASSWORD: rootpassword # Ganti dengan password yang kuat
+    volumes:
+      - mysql_data:/var/lib/mysql # Persist data database
+    networks:
+      - app-network
+
+  # 3. Layanan phpMyAdmin
+  phpmyadmin:
+    image: phpmyadmin:latest
+    container_name: myapp_pma
+    ports:
+      - "8081:80" # Akses phpMyAdmin di http://localhost:8081
+    environment:
+      PMA_HOST: db # Menunjuk ke service name 'db'
+      PMA_PORT: 3306
+      MYSQL_ROOT_PASSWORD: rootpassword # Password root dari service 'db'
+    depends_on:
+      - db
+    networks:
+      - app-network
+
+# Mendefinisikan volume untuk persistensi data
+volumes:
+  mysql_data:
+    driver: local
+
+# Mendefinisikan network kustom
+networks:
+  app-network:
+    driver: bridge

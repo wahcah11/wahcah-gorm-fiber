@@ -1,0 +1,20 @@
+# Simpan sebagai: Dockerfile.dev
+
+# Gunakan base image Go yang benar (1.25 atau lebih baru)
+FROM golang:1.25-alpine
+
+# Instal 'air' menggunakan path repositori yang baru
+RUN go install github.com/air-verse/air@latest
+
+# Set working directory di dalam container
+WORKDIR /app
+
+# Instal git, ini sering dibutuhkan 'air' untuk 'go mod tidy'
+RUN apk add --no-cache git
+
+# Expose port aplikasi Anda
+EXPOSE 8080
+
+# Perintah default-nya adalah menjalankan 'air'
+# 'air' akan membaca .air.toml dari bind mount
+CMD ["air"]
