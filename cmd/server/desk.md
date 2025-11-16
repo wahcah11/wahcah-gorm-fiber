@@ -1,6 +1,7 @@
 # main adalah manajer restoran
 
 # Flow atau elemen yang harus ada :
+0. baca papan config
 1. db := database.InitDatabase() : memasang kulkas
 2. userRepo := repository.NewUserRepository(db) : rekrut asisten dapur
 3. userService := service.NewUserService(userRepo) : merekrut koki
@@ -14,7 +15,7 @@ package main
 
 import (
 	"log"
-	"os"
+	"project_wahcah/config"
 	"project_wahcah/internal/controller"
 	"project_wahcah/internal/database" // BARU
 	"project_wahcah/internal/repository" // BARU
@@ -25,8 +26,11 @@ import (
 )
 
 func main() {
+	// LANGKAH 0: BACA PAPAN PENGUMUMAN
+	config.LoadConfig()
+
 	// 1. PASANG KULKAS (Inisialisasi Database)
-	db := database.InitDatabase()
+	db := database.InitDatabase(config.AppConfig)
 
 	// 2. REKRUT KARYAWAN (Inisialisasi Rantai Dependency)
 	// (Mulai dari paling belakang)
@@ -50,14 +54,9 @@ func main() {
 	// Berikan *semua* pelayan ke router
 	router.SetupRoutes(app, helloController, userController)
 
-	// 5. BUKA RESTORAN (Jalankan Server)
-	port := os.Getenv("APP_PORT")
-	if port == "" {
-		port = "8080"
-	}
 	
-	log.Printf("Server starting on port :%s", port)
-	log.Fatal(app.Listen(":" + port))
+	log.Printf("Server starting on port :%s", config.AppConfig.AppPort)
+	log.Fatal(app.Listen(":" + config.AppConfig.AppPort))
 }
 
 ```

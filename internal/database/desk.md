@@ -22,35 +22,41 @@ package database
 import (
 	"fmt"
 	"log"
-	"os"
-	"project_wahcah/internal/model" // Kita perlu ini untuk Migrasi
+
+	"project_wahcah/internal/config" // Mengimpor struct Config
+	"project_wahcah/internal/model"  // Mengimpor Model untuk AutoMigrate
 
 	"gorm.io/driver/mysql"
 	"gorm.io/gorm"
 )
 
-func InitDatabase() *gorm.DB {
-	// Ambil info koneksi dari Env (podman-compose.yml)
-	user := os.Getenv("DB_USER")
-	pass := os.Getenv("DB_PASS")
-	host := os.Getenv("DB_HOST")
-	port := os.Getenv("DB_PORT")
-	name := os.Getenv("DB_NAME")
+// InitDatabase sekarang menerima struct Config yang sudah diisi
+func InitDatabase(cfg *config.Config) *gorm.DB {
 
-	// "Data Source Name" (DSN)
+	// Ambil semua info koneksi dari parameter 'cfg'
 	dsn := fmt.Sprintf("%s:%s@tcp(%s:%s)/%s?charset=utf8mb4&parseTime=True&loc=Local",
-		user, pass, host, port, name,
+		cfg.DBUser,
+		cfg.DBPass,
+		cfg.DBHost,
+		cfg.DBPort,
+		cfg.DBName,
 	)
 
+	// Buka koneksi GORM
 	db, err := gorm.Open(mysql.Open(dsn), &gorm.Config{})
 	if err != nil {
+		// Hentikan aplikasi jika database gagal konek
 		log.Fatalf("Gagal terhubung ke database: %v", err)
 	}
 
 	log.Println("Koneksi database berhasil.")
 
-	// OTOMATIS MIGRASI: Buat tabel "users" jika belum ada
-	db.AutoMigrate(&model.User{})
+	// AutoMigrate: Hanya membuat tabel jika belum ada
+	// Data Anda TIDAK akan tertimpa
+	db.AutoMigrate(
+		&model.User{}, // Cek rak 'users'
+		// &model.Product{}, // (Contoh: tambahkan model baru di sini nanti)
+	)
 	log.Println("Migrasi database berhasil.")
 
 	return db

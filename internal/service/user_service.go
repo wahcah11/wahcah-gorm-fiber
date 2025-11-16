@@ -5,7 +5,7 @@ import (
 	"project_wahcah/internal/dto/response"
 	"project_wahcah/internal/model"
 	"project_wahcah/internal/repository"
-	"golang.org/x/crypto/bcrypt" // Import library hash
+	"project_wahcah/internal/util"
 )
 
 // UserService (Buku Resep / Interface)
@@ -28,7 +28,7 @@ func (s *userServiceImpl) CreateUser(req request.CreateUserRequest) (response.Us
 
 	// 1. LOGIKA BISNIS: Hashing Password
 	// (Jangan pernah simpan password plain text!)
-	hashedPassword, err := bcrypt.GenerateFromPassword([]byte(req.Password), bcrypt.DefaultCost)
+	hashedPassword, err := util.HashPassword(req.Password)
 	if err != nil {
 		return response.UserResponse{}, err
 	}
