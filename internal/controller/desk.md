@@ -1,5 +1,48 @@
-# direktori ini digunakan untuk melakukan handling controller. definisi controller adalah proses yang dilakukan oleh sebuah endpoint.
+# Controler adalah pelayan. dia tidak boleh memasak (service) bahkan mengambil bahan mentah (Repository)
+# Controler hanya menerima pesanan dari *fiber.Ctx
+# Controler hanya menerima hasil masakan (service)
+# Controler menyajikan ke pelayan (Merubah ke Json)
+
+# Flow atau elemen yang harus ada :
+1. Struct : Mengambil data dari service (koki)
+2. Constructor : Menugaskan pelayan baru dengan kelengkapan tugas dan stuct. Istilahkan object lah dalam oop
+3. Handler : Tugas Spesifik yang dimiliki pelayan.
 
 
-# Skematik
-1. hello_controller.go -> digunakan untuk handling endpoint hello world.
+# Terhubung dengan :
+1. Main.go -> controller dan handler spesifik dipanggil oleh main.go
+2. router.go -> mengatur jalur http dan wajib dipanggil oleh router.go
+
+
+
+# Flow yang sudah ada dalam project :
+1. hello_controller.go -> main.go, router.go
+
+
+
+
+# Basic Template :
+```go
+package controller
+
+import "github.com/gofiber/fiber/v2"
+
+// Definisikan struct controller (kosong untuk saat ini)
+type HelloController struct {
+	// Di masa depan, service Anda akan ditaruh di sini
+}
+
+// "Constructor" untuk membuat controller baru
+func NewHelloController() *HelloController {
+	return &HelloController{}
+}
+
+// Method handler untuk GET /api/hello
+func (h *HelloController) GetHello(c *fiber.Ctx) error {
+	// Kembalikan JSON sederhana
+	return c.JSON(fiber.Map{
+		"status":  "success",
+		"message": "Hello, World!",
+	})
+}
+```
