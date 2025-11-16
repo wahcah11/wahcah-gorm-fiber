@@ -4,19 +4,19 @@
 # Controler menyajikan ke pelayan (Merubah ke Json)
 
 # Flow atau elemen yang harus ada :
-1. Struct : Mengambil data dari service (koki)
-2. Constructor : Menugaskan pelayan baru dengan kelengkapan tugas dan stuct. Istilahkan object lah dalam oop
-3. Handler : Tugas Spesifik yang dimiliki pelayan.
+1. type UserController struct : Mengambil data dari service (koki)
+2. func NewUserController(userService service.UserService) *UserController : Menugaskan pelayan baru dengan kelengkapan tugas dan stuct. Istilahkan object lah dalam oop
+3. func (h *UserController) CreateUser(c *fiber.Ctx) error  : handler Tugas Spesifik yang dimiliki pelayan.
 
 
 # Terhubung dengan :
-1. Main.go -> controller dan handler spesifik dipanggil oleh main.go
+1. Main.go -> manajer merekrut pelayan
 2. router.go -> mengatur jalur http dan wajib dipanggil oleh router.go
 
 
 
 # Flow yang sudah ada dalam project :
-1. hello_controller.go -> main.go, router.go
+1. user_controller.go -> main.go, router.go
 
 
 

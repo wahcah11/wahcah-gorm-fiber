@@ -1,17 +1,20 @@
 package router
 
 import (
-	"project_wahcah/internal/controller" // Sesuaikan "project_wahcah" dengan nama modul Anda
-
+	"project_wahcah/internal/controller"
 	"github.com/gofiber/fiber/v2"
 )
 
-// Fungsi ini akan dipanggil oleh main.go
-func SetupRoutes(app *fiber.App, hello *controller.HelloController) {
-
-	// Buat grup /api
+// Terima *kedua* controller
+func SetupRoutes(app *fiber.App,
+	hello *controller.HelloController,
+	user *controller.UserController, // Tambahkan ini
+) {
 	api := app.Group("/api")
 
-	// Petakan GET /api/hello ke method HelloController.GetHello
+	// Rute dari Hello
 	api.Get("/hello", hello.GetHello)
+
+	// Rute baru dari User
+	api.Post("/users", user.CreateUser) // Tambahkan ini
 }

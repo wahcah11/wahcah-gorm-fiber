@@ -3,31 +3,47 @@ package main
 import (
 	"log"
 	"os"
-	"project_wahcah/internal/controller" // Sesuaikan nama modul
-	"project_wahcah/internal/router"     // Sesuaikan nama modul
+	"project_wahcah/internal/controller"
+	"project_wahcah/internal/database" // BARU
+	"project_wahcah/internal/repository" // BARU
+	"project_wahcah/internal/router"
+	"project_wahcah/internal/service" // BARU
 
 	"github.com/gofiber/fiber/v2"
 )
 
 func main() {
-	// 1. Inisialisasi Fiber
-	app := fiber.New()
+	// 1. PASANG KULKAS (Inisialisasi Database)
+	db := database.InitDatabase()
 
-	// 2. Inisialisasi Dependencies (Controller)
-	// (Di sini kita belum perlu Database, Service, atau Repo)
+	// 2. REKRUT KARYAWAN (Inisialisasi Rantai Dependency)
+	// (Mulai dari paling belakang)
+	
+	// -> Rekrut Asisten Dapur (Repo)
+	userRepo := repository.NewUserRepository(db)
+	
+	// -> Rekrut Koki (Service), berikan dia Asisten
+	userService := service.NewUserService(userRepo)
+	
+	// -> Rekrut Pelayan (Controller), berikan dia Koki
+	userController := controller.NewUserController(userService)
+
+	// -> Rekrut Pelayan Hello (sederhana)
 	helloController := controller.NewHelloController()
 
-	// 3. Setup Router
-	// "Suntikkan" controller ke dalam router
-	router.SetupRoutes(app, helloController)
+	// 3. INISIALISASI SERVER (Fiber)
+	app := fiber.New()
 
-	// 4. Ambil Port dari .env (podman-compose.yml)
+	// 4. SUSUN BUKU MENU (Setup Router)
+	// Berikan *semua* pelayan ke router
+	router.SetupRoutes(app, helloController, userController)
+
+	// 5. BUKA RESTORAN (Jalankan Server)
 	port := os.Getenv("APP_PORT")
 	if port == "" {
-		port = "8080" // Fallback
+		port = "8080"
 	}
-
-	// 5. Jalankan Server
+	
 	log.Printf("Server starting on port :%s", port)
 	log.Fatal(app.Listen(":" + port))
 }
